@@ -1,0 +1,240 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Checkout | Yasmié Café</title>
+    <link rel="stylesheet" href="style.css">
+
+    <style>
+        .checkout-page {
+            max-width: 650px;
+            margin: 50px auto;
+            padding: 30px;
+            background: #fffaf3;
+            border-radius: 15px;
+            box-shadow: 0 4px 20px #00000015;
+        }
+
+        .checkout-page h1 {
+            color: #5b3524;
+            text-align: center;
+            margin-bottom: 10px;
+        }
+
+        .checkout-page p {
+            color: #76543e;
+            margin-bottom: 15px;
+        }
+
+        .checkout-page label {
+            display: block;
+            margin: 15px 0 7px;
+            font-weight: bold;
+        }
+
+        .checkout-page input,
+        .checkout-page textarea {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #d7c2ae;
+            border-radius: 8px;
+            font-size: 15px;
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        .checkout-page textarea {
+            min-height: 100px;
+            resize: vertical;
+        }
+
+        .checkout-page button {
+            padding: 10px 14px;
+            background: #6f412b;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+        }
+
+        .checkout-page button:hover {
+            background: #4a2b1d;
+        }
+
+        .checkout-page .remove-button {
+            background: #a33b32;
+            margin-left: 10px;
+        }
+
+        .checkout-page .place-button {
+            width: 100%;
+            margin-top: 22px;
+            padding: 14px;
+            font-size: 16px;
+        }
+
+        .back-link {
+            display: block;
+            text-align: center;
+            margin-top: 20px;
+            color: #6f412b;
+        }
+
+        @media (max-width: 700px) {
+            .checkout-page {
+                margin: 25px 15px;
+                padding: 20px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<header class="navbar">
+    <a href="index.html#home" class="logo">☕ Yasmié Café</a>
+    <nav>
+        <a href="index.html#home">Home</a>
+        <a href="index.html#shop">Shop</a>
+        <a href="about.html">About Us</a>
+        <a href="contact.html">Contact Us</a>
+    </nav>
+</header>
+
+<main class="checkout-page">
+
+    <h1>Complete Your Order ☕</h1>
+    <p style="text-align:center;">Please enter your delivery details below.</p>
+
+    <div style="background:#f4e8dc; padding:15px; border-radius:10px; margin-bottom:20px;">
+        <h3>Your Order</h3>
+
+        <div id="checkout-items"></div>
+
+        <h3>Total: Rs. <span id="checkout-total">0</span></h3>
+    </div>
+
+    <form id="checkout-form">
+
+        <label for="customer-name">Full Name</label>
+        <input
+            type="text"
+            id="customer-name"
+            placeholder="Enter your full name"
+            required>
+
+        <label for="customer-phone">Phone Number</label>
+        <input
+            type="tel"
+            id="customer-phone"
+            placeholder="03XXXXXXXXX"
+            pattern="03[0-9]{9}"
+            title="Enter a Pakistani mobile number, e.g. 03001234567"
+            required>
+
+        <label for="customer-address">Delivery Address</label>
+        <textarea
+            id="customer-address"
+            placeholder="Enter your complete address"
+            required></textarea>
+
+        <button type="submit" class="place-button">
+            Place Order
+        </button>
+
+    </form>
+
+    <a href="index.html#shop" class="back-link">
+        ← Back to Coffee Shop
+    </a>
+
+</main>
+
+<footer>
+    <p>© 2026 Yasmié Café Coffee Shop. Made with love.</p>
+</footer>
+
+<script>
+    let savedCart = JSON.parse(localStorage.getItem("yasmiCafeCart")) || [];
+
+    const itemsContainer = document.getElementById("checkout-items");
+    const totalElement = document.getElementById("checkout-total");
+
+    function showOrder() {
+        itemsContainer.innerHTML = "";
+
+        let total = 0;
+
+        savedCart.forEach((item, index) => {
+            const subtotal = item.price * item.quantity;
+            total += subtotal;
+
+            const div = document.createElement("div");
+
+            const name = document.createElement("span");
+            name.textContent = `${item.name} × ${item.quantity} — Rs. ${subtotal}`;
+
+            const removeButton = document.createElement("button");
+            removeButton.type = "button";
+            removeButton.textContent = "Remove";
+            removeButton.className = "remove-button";
+
+            removeButton.onclick = function() {
+                removeOrderItem(index);
+            };
+
+            div.style.display = "flex";
+            div.style.justifyContent = "space-between";
+            div.style.alignItems = "center";
+            div.style.flexWrap = "wrap";
+            div.style.gap = "10px";
+            div.style.marginBottom = "12px";
+
+            div.appendChild(name);
+            div.appendChild(removeButton);
+
+            itemsContainer.appendChild(div);
+        });
+
+        totalElement.textContent = total;
+
+        if (savedCart.length === 0) {
+            itemsContainer.textContent = "Your order is empty!";
+        }
+    }
+
+    function removeOrderItem(index) {
+        const confirmRemove = confirm(
+            "Are you sure you want to remove this coffee?"
+        );
+
+        if (confirmRemove) {
+            savedCart.splice(index, 1);
+
+            localStorage.setItem(
+                "yasmiCafeCart",
+                JSON.stringify(savedCart)
+            );
+
+            showOrder();
+        }
+    }
+
+    document.getElementById("checkout-form").addEventListener("submit", function(event) {
+        event.preventDefault();
+
+        if (savedCart.length === 0) {
+            alert("Your order is empty! Please select coffee first.");
+            return;
+        }
+
+        window.location.href = "confirmation.html";
+    });
+
+    showOrder();
+</script>
+
+</body>
+</html>
